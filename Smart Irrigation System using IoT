@@ -1,0 +1,27 @@
+#include <ESP8266WiFi.h>
+#include <BlynkSimpleEsp8266.h>
+char auth[]="YourAuthToken";
+char ssid[]="YourWiFi";
+char pass[]="YourPassword";
+#define SOIL A0
+#define PUMP D1
+int threshold=500;
+void setup(){
+  Serial.begin(9600);
+  pinMode(PUMP,OUTPUT);
+  Blynk.begin(auth,ssid,pass);
+}
+void loop(){
+  Blynk.run();
+  int value=analogRead(SOIL);
+  int moist=map(value,1023,0,0,100);
+  Blynk.virtualWrite(V1,moist);
+  if(value>threshold){
+    digitalWrite(PUMP,HIGH);
+    Blynk.virtualWrite(V2,"PUMP ON");
+  }else{
+    digitalWrite(PUMP,LOW);
+    Blynk.virtualWrite(V2,"PUMP OFF");
+  }
+  delay(2000);
+}
